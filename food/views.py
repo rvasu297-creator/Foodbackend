@@ -1,5 +1,6 @@
 
 from django.shortcuts import render, redirect, get_object_or_404
+from django.http import HttpResponseForbidden
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from django.db import transaction
@@ -34,10 +35,10 @@ def get_tokens(user):
 def admin_dashboard(request):
 
     if not request.user.is_authenticated:
-        return redirect("login")
+        return redirect("/admin/login/?next=/dashboard/")
 
     if not request.user.is_staff:
-        return redirect("home")
+        return HttpResponseForbidden("Admin access only.")
 
     edit_id = request.GET.get("edit")
     edit_food = None
@@ -97,10 +98,10 @@ def admin_dashboard(request):
 def delete_food(request, food_id):
 
     if not request.user.is_authenticated:
-        return redirect("login")
+        return redirect("/admin/login/?next=/dashboard/")
 
     if not request.user.is_staff:
-        return redirect("home")
+        return HttpResponseForbidden("Admin access only.")
 
     if request.method == "POST":
 

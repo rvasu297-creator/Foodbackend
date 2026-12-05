@@ -74,3 +74,6 @@ logs/
 *.bak
 *.swp
 *.tmp
+
+# Uploaded food images
+foods/
