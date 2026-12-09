@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseForbidden
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
+from django.contrib.auth import login
 from django.db import transaction
 from decimal import Decimal
 
@@ -226,6 +227,7 @@ class AdminLoginAPI(APIView):
                 {"message": "Admin access denied"},
                 status=status.HTTP_403_FORBIDDEN
             )
+        login(request._request, user)
 
         return Response(
             {
