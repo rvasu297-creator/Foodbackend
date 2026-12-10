@@ -14,6 +14,7 @@ urlpatterns = [
     path('api/signup/', RegisterAPI.as_view(), name='signup'),
     path('api/user-login/', UserLoginAPI.as_view(), name='user_login'),
     path('api/admin-login/', AdminLoginAPI.as_view(), name='admin_login'),
+    path("admin-logout/", admin_logout, name="admin_logout"),
 
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 

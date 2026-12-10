@@ -4,7 +4,12 @@ from django.http import HttpResponseForbidden
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from django.contrib.auth import login
+from django.contrib.auth import logout as auth_logout
+from django.views.decorators.http import require_POST
 from django.db import transaction
+from django.db.models import Sum, F, DecimalField, ExpressionWrapper
+from django.utils import timezone
+from datetime import timedelta
 from decimal import Decimal
 
 from rest_framework.views import APIView
@@ -32,11 +37,14 @@ def get_tokens(user):
     }
 
 
+
 # Admin Dashboard
 def admin_dashboard(request):
 
     if not request.user.is_authenticated:
-        return redirect("/admin/login/?next=/dashboard/")
+        return HttpResponseForbidden(
+        "Admin session not found. Please login through FoodieHub."
+    )
 
     if not request.user.is_staff:
         return HttpResponseForbidden("Admin access only.")
@@ -85,13 +93,112 @@ def admin_dashboard(request):
 
     foods = FoodItem.objects.all().order_by("-id")
 
+   
+   # Sales Analytics
+
+    today = timezone.localdate()
+
+    total_orders = Order.objects.count()
+
+    total_sales = Order.objects.aggregate(
+        total=Sum("total")
+    )["total"] or Decimal("0.00")
+
+    today_orders = Order.objects.filter(
+        created_at__date=today
+    )
+
+    today_order_count = today_orders.count()
+
+    today_sales = today_orders.aggregate(
+        total=Sum("total")
+    )["total"] or Decimal("0.00")
+
+    total_food_sold = OrderItem.objects.aggregate(
+        total=Sum("quantity")
+    )["total"] or 0
+
+    average_order_value = (
+        total_sales / total_orders
+        if total_orders > 0
+        else Decimal("0.00")
+    )
+
+     # Best Selling Foods
+
+    best_selling_foods = (
+        OrderItem.objects
+        .values("food_name")
+        .annotate(
+            quantity_sold=Sum("quantity"),
+            total_sales=Sum(
+                ExpressionWrapper(
+                    F("price") * F("quantity"),
+                    output_field=DecimalField(
+                        max_digits=12,
+                        decimal_places=2
+                    )
+                )
+            )
+        )
+        .order_by("-quantity_sold")[:5]
+    )
+
+# Last 7 Days Sales
+    daily_sales = []
+
+    for i in range(6, -1, -1):
+
+        day = today - timedelta(days=i)
+
+        day_total = Order.objects.filter(
+            created_at__date=day
+        ).aggregate(
+            total=Sum("total")
+        )["total"] or Decimal("0.00")
+
+        daily_sales.append({
+            "date": day.strftime("%d %b"),
+            "sales": float(day_total)
+        })
+
+    max_daily_sales = max(
+        (item["sales"] for item in daily_sales),
+        default=0
+    )
+
+    for item in daily_sales:
+        item["bar_height"] = (
+            max(5, (item["sales"] / max_daily_sales) * 100)
+            if max_daily_sales > 0
+            else 0
+        )
+
+    # Recent Orders
+    recent_orders = Order.objects.order_by(
+        "-created_at"
+    )[:5]
+
+    context = {
+        "foods": foods,
+        "edit_food": edit_food,
+
+        "total_orders": total_orders,
+        "total_sales": total_sales,
+        "today_order_count": today_order_count,
+        "today_sales": today_sales,
+        "total_food_sold": total_food_sold,
+        "average_order_value": average_order_value,
+
+        "best_selling_foods": best_selling_foods,
+        "daily_sales": daily_sales,
+        "recent_orders": recent_orders,
+    }
+
     return render(
         request,
         "admin_dashboard.html",
-        {
-            "foods": foods,
-            "edit_food": edit_food
-        }
+        context
     )
 
 
@@ -99,7 +206,9 @@ def admin_dashboard(request):
 def delete_food(request, food_id):
 
     if not request.user.is_authenticated:
-        return redirect("/admin/login/?next=/dashboard/")
+        return HttpResponseForbidden(
+        "Admin session not found. Please login through FoodieHub."
+    )
 
     if not request.user.is_staff:
         return HttpResponseForbidden("Admin access only.")
@@ -110,6 +219,13 @@ def delete_food(request, food_id):
         food.delete()
 
     return redirect("admin_dashboard")
+
+
+# Admin Logout
+@require_POST
+def admin_logout(request):
+    auth_logout(request)
+    return redirect("http://localhost:5173/")
 
 
 # User Signup API

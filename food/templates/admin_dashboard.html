@@ -1,5 +1,5 @@
-{% load static %}
 
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,281 +9,284 @@
     <link rel="stylesheet" href="{% static 'food/css/admin_dashboard.css' %}">
 </head>
 <body>
+<div class="dashboard">
+    <aside class="sidebar">
+        <div class="logo">
+            <span>🍴</span>
+            <h2>Foodie<span>Hub</span></h2>
+        </div>
+        <p class="sidebar-title">ADMIN PANEL</p>
+        <nav>
+            <a href="#dashboard" class="nav-link">▦ Dashboard</a>
+            <a href="#analytics" class="nav-link">▥ Sales Analytics</a>
+            <a href="#best-sellers" class="nav-link">🏆 Best Sellers</a>
+            <a href="#recent-orders" class="nav-link">🛍 Recent Orders</a>
+            <a href="#add-food" class="nav-link">＋ Add Food</a>
+            <a href="#food-list" class="nav-link">☷ Food List</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <form method="POST" action="{% url 'admin_logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">↪ Logout</button>
+            </form>
+        </div>
+    </aside>
 
-    <div class="dashboard">
-
-        <aside class="sidebar">
-            <div class="logo">
-                <span class="logo-icon">🍴</span>
-                <h2>Foodie<span>Hub</span></h2>
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>Manage your FoodieHub restaurant</p>
             </div>
-
-            <div class="sidebar-title">ADMIN PANEL</div>
-
-            <nav>
-                <a href="#dashboard" class="nav-link active">▦ Dashboard</a>
-                <a href="#add-food" class="nav-link">＋ Add Food</a>
-                <a href="#food-list" class="nav-link">☷ Food List</a>
-            </nav>
-
-            <div class="sidebar-bottom">
-                <div class="admin-info">
-                    <div class="admin-avatar">A</div>
-                    <div>
-                        <h4>Administrator</h4>
-                        <p>FoodieHub Admin</p>
-                    </div>
-                </div>
+            <div class="topbar-right">
+                <span>Welcome, Admin</span>
+                <span class="topbar-icon">🍽️</span>
             </div>
-        </aside>
+        </header>
 
-        <main class="main-content">
-
-            <header class="topbar">
+        <section class="dashboard-section" id="dashboard">
+            <div class="welcome-card">
                 <div>
-                    <h1>Admin Dashboard</h1>
-                    <p>Manage your FoodieHub menu</p>
+                    <h2>Welcome to FoodieHub!</h2>
+                    <p>Manage your food items and track your restaurant performance.</p>
                 </div>
-
-                <div class="topbar-right">
-                    <span class="welcome">Welcome, Admin</span>
-                    <span class="topbar-icon">🍽️</span>
+                <div class="welcome-emoji">🍕</div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card purple-card">
+                    <div class="stat-icon">🛍️</div>
+                    <div><p>Total Orders</p><h3>{{ total_orders }}</h3></div>
                 </div>
-            </header>
+                <div class="stat-card yellow-card">
+                    <div class="stat-icon">₹</div>
+                    <div><p>Total Sales</p><h3>₹{{ total_sales|floatformat:2 }}</h3></div>
+                </div>
+                <div class="stat-card mint-card">
+                    <div class="stat-icon">🍽️</div>
+                    <div><p>Today's Orders</p><h3>{{ today_order_count }}</h3></div>
+                </div>
+                <div class="stat-card pink-card">
+                    <div class="stat-icon">₹</div>
+                    <div><p>Today's Sales</p><h3>₹{{ today_sales|floatformat:2 }}</h3></div>
+                </div>
+                <div class="stat-card purple-card">
+                    <div class="stat-icon">🍔</div>
+                    <div><p>Food Items Sold</p><h3>{{ total_food_sold }}</h3></div>
+                </div>
+                <div class="stat-card yellow-card">
+                    <div class="stat-icon">📊</div>
+                    <div><p>Average Order Value</p><h3>₹{{ average_order_value|floatformat:2 }}</h3></div>
+                </div>
+            </div>
+        </section>
 
-            <section class="dashboard-section" id="dashboard">
-
-                <div class="welcome-card">
+        <section class="analytics-section" id="analytics">
+            <div class="section-heading">
+                <div>
+                    <h2>Sales Overview</h2>
+                    <p>Your restaurant sales for the last 7 days</p>
+                </div>
+                <span class="section-icon">📈</span>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header">
                     <div>
-                        <h2>Welcome to FoodieHub!</h2>
-                        <p>Manage your food items, update prices and keep your menu fresh.</p>
+                        <h3>Last 7 Days Sales</h3>
+                        <p>Daily sales performance</p>
                     </div>
-                    <div class="welcome-emoji">🍕</div>
+                    <span class="chart-label">Weekly Report</span>
                 </div>
-
-                <div class="stats-grid">
-
-                    <div class="stat-card">
-                        <div class="stat-icon purple-icon">🍽️</div>
-                        <div>
-                            <p>Total Foods</p>
-                            <h3>{{ foods|length }}</h3>
+                <div class="chart">
+                    {% for day in daily_sales %}
+                    <div class="chart-column">
+                        <span class="bar-value">₹{{ day.sales|floatformat:0 }}</span>
+                        <div class="bar-area">
+                            <div class="bar" style="height: {{ day.bar_height }}%;"></div>
                         </div>
+                        <span class="bar-date">{{ day.date }}</span>
                     </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon yellow-icon">＋</div>
-                        <div>
-                            <p>Add New Food</p>
-                            <h3>Menu</h3>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon purple-icon">✎</div>
-                        <div>
-                            <p>Manage Menu</p>
-                            <h3>Update</h3>
-                        </div>
-                    </div>
-
+                    {% empty %}
+                    <p class="empty-message">No sales data available.</p>
+                    {% endfor %}
                 </div>
+            </div>
+        </section>
 
-            </section>
-
-            <section class="form-section" id="add-food">
-
-                <div class="section-heading">
-                    <div>
-                        <h2>{% if edit_food %}Edit Food{% else %}Add New Food{% endif %}</h2>
-                        <p>Enter the food details below</p>
-                    </div>
+        <section class="best-section" id="best-sellers">
+            <div class="section-heading">
+                <div>
+                    <h2>Best Selling Foods</h2>
+                    <p>Top 5 popular food items</p>
                 </div>
+                <span class="section-icon">🏆</span>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Rank</th><th>Food Name</th><th>Quantity Sold</th><th>Total Sales</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for food in best_selling_foods %}
+                        <tr>
+                            <td><span class="rank-badge">{{ forloop.counter }}</span></td>
+                            <td class="food-name">{{ food.food_name }}</td>
+                            <td>{{ food.quantity_sold }}</td>
+                            <td class="sales-amount">₹{{ food.total_sales|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="empty-message">No sales data available yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-                <form method="POST" enctype="multipart/form-data" class="food-form">
-                    {% csrf_token %}
+        <section class="orders-section" id="recent-orders">
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Orders</h2>
+                    <p>Latest 5 customer orders</p>
+                </div>
+                <span class="section-icon">🛍️</span>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Order ID</th><th>Customer</th><th>Phone</th><th>Payment</th><th>Date</th><th>Amount</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td class="food-name">{{ order.name }}</td>
+                            <td>{{ order.phone }}</td>
+                            <td><span class="payment-tag">{{ order.get_payment_method_display|default:order.payment_method }}</span></td>
+                            <td>{{ order.created_at|date:"d M Y, h:i A" }}</td>
+                            <td class="sales-amount">₹{{ order.total|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="empty-message">No orders available yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-                    {% if edit_food %}
-                        <input type="hidden" name="food_id" value="{{ edit_food.id }}">
-                    {% endif %}
-
-                    <div class="form-grid">
-
-                        <div class="form-group">
-                            <label for="name">Food Name</label>
-                            <input
-                                type="text"
-                                id="name"
-                                name="name"
-                                placeholder="Enter food name"
-                                value="{{ edit_food.name|default:'' }}"
-                                required
-                            >
-                        </div>
-
-                        <div class="form-group">
-                            <label for="category">Category</label>
-                            <select id="category" name="category" required>
-                                <option value="">Select Category</option>
-
-                                <option value="Biriyani" {% if edit_food.category == "Biriyani" %}selected{% endif %}>Biriyani</option>
-                                <option value="Pizza" {% if edit_food.category == "Pizza" %}selected{% endif %}>Pizza</option>
-                                <option value="Burger" {% if edit_food.category == "Burger" %}selected{% endif %}>Burger</option>
-                                <option value="Starters" {% if edit_food.category == "Starters" %}selected{% endif %}>Starters</option>
-                                <option value="Desserts" {% if edit_food.category == "Desserts" %}selected{% endif %}>Desserts</option>
-                                <option value="Drinks" {% if edit_food.category == "Drinks" %}selected{% endif %}>Drinks</option>
-                                <option value="Rolls" {% if edit_food.category == "Rolls" %}selected{% endif %}>Rolls</option>
-                                <option value="Tea" {% if edit_food.category == "Tea" %}selected{% endif %}>Tea</option>
-                                <option value="Chinese" {% if edit_food.category == "Chinese" %}selected{% endif %}>Chinese                        </option>
-                                <option value="Cakes" {% if edit_food.category == "Cakes" %}selected{% endif %}>Cakes                        </option>
-                                <option value="North Indian" {% if edit_food.category == "North Indian" %}selected{% endif %}>North Indian                        </option>
-                                <option value="South Indian" {% if edit_food.category == "South Indian" %}selected{% endif %}>South Indian                        </option>
-                                <option value="Sandwich" {% if edit_food.category == "Sandwich" %}selected{% endif %}>Sandwich                        </option>
-                                <option value="Ice Cream" {% if edit_food.category == "Ice Cream" %}selected{% endif %}>Ice Cream                        </option>
-                                <option value="Snacks" {% if edit_food.category == "Snacks" %}selected{% endif %}>Snacks                        </option>
-                                                    </select>
-                                                </div>
-
-                                                <div class="form-group">
-                                                    <label for="price">Price (₹)                        </label>
-                                                    <input
-                                type="number"
-                                id="price"
-                                name="price"
-                                placeholder="Enter price"
-                                value="{{ edit_food.price|default:'' }}"
-                                min="1"
-                                step="0.01"
-                                required
-                            >
-                                                </div>
-
-                                                <div class="form-group">
-                            <label for="image">Food Image</label>
-                            <input
-                                type="file"
-                                id="image"
-                                name="image"
-                                accept="image/*"
-                                {% if not edit_food %}required{% endif %}
-                            >
-                            {% if edit_food %}
-                                <small class="image-note">Leave empty to keep the existing image.</small>
-                            {% endif %}
-                        </div>
-
-                        <div class="form-group full-width">
-                            <label for="description">Description</label>
-                            <textarea
-                                id="description"
-                                name="description"
-                                placeholder="Enter food description"
-                                rows="4"
-                                required
-                            >{{ edit_food.description|default:'' }}</textarea>
-                        </div>
-
+        <section class="form-section" id="add-food">
+            <div class="section-heading">
+                <div>
+                    <h2>{% if edit_food %}Edit Food{% else %}Add New Food{% endif %}</h2>
+                    <p>Enter the food details below</p>
+                </div>
+            </div>
+            <form method="POST" enctype="multipart/form-data" class="food-form">
+                {% csrf_token %}
+                {% if edit_food %}
+                <input type="hidden" name="food_id" value="{{ edit_food.id }}">
+                {% endif %}
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">Food Name</label>
+                        <input type="text" id="name" name="name" placeholder="Enter food name" value="{{ edit_food.name|default:'' }}" required>
                     </div>
-
-                    <div class="form-buttons">
-                        <button type="submit" class="submit-btn">
-                            {% if edit_food %}Update Food{% else %}Add Food{% endif %}
-                        </button>
-
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="Biriyani" {% if edit_food.category == "Biriyani" %}selected{% endif %}>Biriyani</option>
+                            <option value="Pizza" {% if edit_food.category == "Pizza" %}selected{% endif %}>Pizza</option>
+                            <option value="Burger" {% if edit_food.category == "Burger" %}selected{% endif %}>Burger</option>
+                            <option value="Starters" {% if edit_food.category == "Starters" %}selected{% endif %}>Starters</option>
+                            <option value="Desserts" {% if edit_food.category == "Desserts" %}selected{% endif %}>Desserts</option>
+                            <option value="Drinks" {% if edit_food.category == "Drinks" %}selected{% endif %}>Drinks</option>
+                            <option value="Rolls" {% if edit_food.category == "Rolls" %}selected{% endif %}>Rolls</option>
+                            <option value="Tea" {% if edit_food.category == "Tea" %}selected{% endif %}>Tea</option>
+                            <option value="Chinese" {% if edit_food.category == "Chinese" %}selected{% endif %}>Chinese</option>
+                            <option value="Cakes" {% if edit_food.category == "Cakes" %}selected{% endif %}>Cakes</option>
+                            <option value="North Indian" {% if edit_food.category == "North Indian" %}selected{% endif %}>North Indian</option>
+                            <option value="South Indian" {% if edit_food.category == "South Indian" %}selected{% endif %}>South Indian</option>
+                            <option value="Sandwich" {% if edit_food.category == "Sandwich" %}selected{% endif %}>Sandwich</option>
+                            <option value="Ice Cream" {% if edit_food.category == "Ice Cream" %}selected{% endif %}>Ice Cream</option>
+                            <option value="Snacks" {% if edit_food.category == "Snacks" %}selected{% endif %}>Snacks</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="price">Price (₹)</label>
+                        <input type="number" id="price" name="price" placeholder="Enter price" value="{{ edit_food.price|default:'' }}" min="1" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="image">Food Image</label>
+                        <input type="file" id="image" name="image" accept="image/*" {% if not edit_food %}required{% endif %}>
                         {% if edit_food %}
-                            <a href="{% url 'admin_dashboard' %}" class="cancel-btn">Cancel</a>
-                        {% else %}
-                            <button type="reset" class="cancel-btn">Reset</button>
+                        <small class="image-note">Leave empty to keep the existing image.</small>
                         {% endif %}
                     </div>
-
-                </form>
-
-            </section>
-
-            <section class="food-list-section" id="food-list">
-
-                <div class="section-heading">
-                    <div>
-                        <h2>Food Items</h2>
-                        <p>Manage all your food products</p>
+                    <div class="form-group full-width">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" placeholder="Enter food description" rows="4" required>{{ edit_food.description|default:'' }}</textarea>
                     </div>
                 </div>
-
-                <div class="food-table-wrapper">
-                    <table class="food-table">
-                        <thead>
-                            <tr>
-                                <th>Image</th>
-                                <th>Food Name</th>
-                                <th>Category</th>
-                                <th>Price</th>
-                                <th>Description</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {% for food in foods %}
-                            <tr>
-                                <td>
-                                    <div class="table-image">
-                                        <img src="{{ food.image.url }}" alt="{{ food.name }}">
-                                    </div>
-                                </td>
-
-                                <td class="food-name">{{ food.name }}</td>
-
-                                <td>
-                                    <span class="category-tag">{{ food.category }}</span>
-                                </td>
-
-                                <td class="food-price">₹{{ food.price }}</td>
-
-                                <td class="description-cell">{{ food.description }}</td>
-
-                                <td>
-                                    <div class="action-buttons">
-
-                                        <a href="?edit={{ food.id }}" class="edit-btn">Edit</a>
-
-                                        <form method="POST" action="{% url 'delete_food' food.id %}">
-                                            {% csrf_token %}
-                                            <button type="submit" class="delete-btn"
-                                                onclick="return confirm('Are you sure you want to delete this food?')">
-                                                Delete
-                                            </button>
-                                        </form>
-
-                                    </div>
-                                </td>
-                            </tr>
-
-                            {% empty %}
-                            <tr>
-                                <td colspan="6" class="empty-message">
-                                    <div class="empty-state">
-                                        <span>🍲</span>
-                                        <h3>No food items yet</h3>
-                                        <p>Add your first food item using the form above.</p>
-                                    </div>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-
-                    </table>
+                <div class="form-buttons">
+                    <button type="submit" class="submit-btn">{% if edit_food %}Update Food{% else %}Add Food{% endif %}</button>
+                    {% if edit_food %}
+                    <a href="{% url 'admin_dashboard' %}" class="cancel-btn">Cancel</a>
+                    {% else %}
+                    <button type="reset" class="cancel-btn">Reset</button>
+                    {% endif %}
                 </div>
+            </form>
+        </section>
 
-            </section>
+        <section class="food-list-section" id="food-list">
+            <div class="section-heading">
+                <div>
+                    <h2>Food Items</h2>
+                    <p>Manage all your food products</p>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Image</th><th>Food Name</th><th>Category</th><th>Price</th><th>Description</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for food in foods %}
+                        <tr>
+                            <td>
+                                <div class="table-image">
+                                    {% if food.image %}
+                                    <img src="{{ food.image.url }}" alt="{{ food.name }}">
+                                    {% else %}
+                                    <span>🍽️</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="food-name">{{ food.name }}</td>
+                            <td><span class="category-tag">{{ food.category }}</span></td>
+                            <td class="sales-amount">₹{{ food.price|floatformat:2 }}</td>
+                            <td class="description-cell">{{ food.description }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="?edit={{ food.id }}#add-food" class="edit-btn">Edit</a>
+                                    <form method="POST" action="{% url 'delete_food' food.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="delete-btn" onclick="return confirm('Are you sure you want to delete this food?')">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="empty-message">No food items yet. Add your first food item above.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-            <footer class="dashboard-footer">
-                <p>© 2026 FoodieHub | Admin Dashboard</p>
-            </footer>
-
-        </main>
-
-    </div>
-
+        <footer class="dashboard-footer">
+            <p>© 2026 FoodieHub | Admin Dashboard</p>
+        </footer>
+    </main>
+</div>
 </body>
 </html>
