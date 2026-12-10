@@ -221,12 +221,10 @@ def delete_food(request, food_id):
     return redirect("admin_dashboard")
 
 
-# Admin Logout
 @require_POST
 def admin_logout(request):
     auth_logout(request)
-    return redirect("http://localhost:5173/")
-
+    return redirect("https://vasu-foodiehub.netlify.app/")
 
 # User Signup API
 class RegisterAPI(APIView):
