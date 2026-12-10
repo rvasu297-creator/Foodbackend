@@ -10,31 +10,31 @@
 </head>
 <body>
 <div class="dashboard">
-   <aside class="sidebar">
-    <div class="logo">
-        <span>🍴</span>
-        <h2>Foodie<span>Hub</span></h2>
-        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
-    </div>
-
-    <div class="sidebar-menu" id="sidebarMenu">
-        <p class="sidebar-title">ADMIN PANEL</p>
-        <nav>
-            <a href="#dashboard" class="nav-link">▦ Dashboard</a>
-            <a href="#analytics" class="nav-link">▥ Sales Analytics</a>
-            <a href="#best-sellers" class="nav-link">🏆 Best Sellers</a>
-            <a href="#recent-orders" class="nav-link">🛍 Recent Orders</a>
-            <a href="#add-food" class="nav-link">＋ Add Food</a>
-            <a href="#food-list" class="nav-link">☷ Food List</a>
-        </nav>
-        <div class="sidebar-bottom">
-            <form method="POST" action="{% url 'admin_logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="logout-btn">↪ Logout</button>
-            </form>
+    <aside class="sidebar">
+        <div class="logo">
+            <span>🍴</span>
+            <h2>Foodie<span>Hub</span></h2>
+            <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
         </div>
-    </div>
-</aside>
+
+        <div class="sidebar-menu" id="sidebarMenu">
+            <p class="sidebar-title">ADMIN PANEL</p>
+            <nav>
+                <a href="#dashboard" class="nav-link">▦ Dashboard</a>
+                <a href="#analytics" class="nav-link">▥ Sales Analytics</a>
+                <a href="#best-sellers" class="nav-link">🏆 Best Sellers</a>
+                <a href="#recent-orders" class="nav-link">🛍 Recent Orders</a>
+                <a href="#add-food" class="nav-link">＋ Add Food</a>
+                <a href="#food-list" class="nav-link">☷ Food List</a>
+            </nav>
+            <div class="sidebar-bottom">
+                <form method="POST" action="{% url 'admin_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">↪ Logout</button>
+                </form>
+            </div>
+        </div>
+    </aside>
 
     <main class="main-content">
         <header class="topbar">
@@ -127,7 +127,12 @@
             <div class="table-wrapper">
                 <table>
                     <thead>
-                        <tr><th>Rank</th><th>Food Name</th><th>Quantity Sold</th><th>Total Sales</th></tr>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Food Name</th>
+                            <th>Quantity Sold</th>
+                            <th>Total Sales</th>
+                        </tr>
                     </thead>
                     <tbody>
                         {% for food in best_selling_foods %}
@@ -156,7 +161,14 @@
             <div class="table-wrapper">
                 <table>
                     <thead>
-                        <tr><th>Order ID</th><th>Customer</th><th>Phone</th><th>Payment</th><th>Date</th><th>Amount</th></tr>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Phone</th>
+                            <th>Payment</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                        </tr>
                     </thead>
                     <tbody>
                         {% for order in recent_orders %}
@@ -251,7 +263,14 @@
             <div class="table-wrapper">
                 <table>
                     <thead>
-                        <tr><th>Image</th><th>Food Name</th><th>Category</th><th>Price</th><th>Description</th><th>Actions</th></tr>
+                        <tr>
+                            <th>Image</th>
+                            <th>Food Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
                     </thead>
                     <tbody>
                         {% for food in foods %}
@@ -292,5 +311,28 @@
         </footer>
     </main>
 </div>
+
+<script>
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebarMenu = document.getElementById("sidebarMenu");
+
+    menuToggle.addEventListener("click", function () {
+        sidebarMenu.classList.toggle("open");
+
+        const isOpen = sidebarMenu.classList.contains("open");
+        menuToggle.setAttribute("aria-expanded", isOpen);
+        menuToggle.textContent = isOpen ? "✕" : "☰";
+    });
+
+    document.querySelectorAll(".nav-link").forEach(function (link) {
+        link.addEventListener("click", function () {
+            if (window.innerWidth <= 550) {
+                sidebarMenu.classList.remove("open");
+                menuToggle.textContent = "☰";
+                menuToggle.setAttribute("aria-expanded", "false");
+            }
+        });
+    });
+</script>
 </body>
 </html>
